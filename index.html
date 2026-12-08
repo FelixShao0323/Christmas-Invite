@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>🎄 聖誕交換禮物抽籤</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:radial-gradient(ellipse at top,#1f5a3a 0%,#0f3323 55%,#08200f 100%);color:#fff8e7;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;display:flex;align-items:center;justify-content:center;overflow:hidden}
+canvas{position:fixed;inset:0;pointer-events:none}
+.c{position:relative;z-index:1;background:rgba(255,248,231,.97);color:#3b1a1a;border-radius:24px;padding:34px 24px 30px;text-align:center;width:min(88%,360px);box-shadow:0 10px 40px rgba(0,0,0,.45);border:4px solid #c0392b}
+.c:before{content:"";position:absolute;inset:6px;border:2px dashed #2e7d4f;border-radius:18px;pointer-events:none}
+.tree{font-size:56px;line-height:1}h1{font-size:22px;margin:10px 0 6px;color:#c0392b}p{margin:8px 0;color:#5a3a3a}
+.r{font-size:44px;font-weight:800;color:#2e7d4f;margin:14px 0;animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.2) rotate(-10deg);opacity:0}70%{transform:scale(1.2)}100%{transform:scale(1);opacity:1}}
+.gift{font-size:70px;cursor:pointer;animation:shake 1.4s infinite;display:inline-block}
+@keyframes shake{0%,100%{transform:rotate(0)}10%,30%{transform:rotate(-8deg)}20%,40%{transform:rotate(8deg)}50%{transform:rotate(0)}}
+button{background:#c0392b;color:#fff;border:0;border-radius:999px;font-size:18px;padding:12px 30px;box-shadow:0 4px 0 #8e2a20}button:active{transform:translateY(3px);box-shadow:none}
+</style></head><body><canvas id="s"></canvas><div class="c" id="c"></div>
+<script>
+var D=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("eyJwMSI6IFsi5a2Q5oe/IiwgIuWuieW4nSJdLCAicDIiOiBbIuWutummqCIsICLnkIflqbciXSwgInAzIjogWyLnkIflqbciLCAi576O6ZyWIl0sICJwNCI6IFsi576O6ZyWIiwgIuWutummqCJdLCAicDUiOiBbIuWuieW4nSIsICLlrZDmh78iXX0="),function(x){return x.charCodeAt(0)})));
+var k=location.hash.slice(1),c=document.getElementById("c"),d=D[k];
+if(!d){c.innerHTML="<div class='tree'>🎄</div><h1>聖誕交換禮物抽籤</h1><p>請使用你專屬的連結開啟 🎁</p>"}
+else{c.innerHTML="<div class='tree'>🎄</div><h1>嗨，"+d[0]+"！</h1><p>點一下禮物，看看你要送誰<br>（別讓別人偷看喔）</p><div class='gift' id='g'>🎁</div>";
+document.getElementById("g").onclick=function(){c.innerHTML="<div class='tree'>🎅</div><p>你要準備禮物給</p><div class='r'>"+d[1]+"</div><p>記得保密 🤫 Merry Christmas!</p>";burst()}}
+var cv=document.getElementById("s"),x=cv.getContext("2d"),F=[],W,H;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener("resize",rs);
+for(var i=0;i<70;i++)F.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*3+1,v:Math.random()*1+.4,p:Math.random()*6});
+function burst(){for(var i=0;i<60;i++)F.push({x:W/2,y:H/3,r:Math.random()*3+2,v:Math.random()*2+1,p:Math.random()*6,t:1})}
+(function a(){x.clearRect(0,0,W,H);x.fillStyle="#fff";
+for(var i=F.length-1;i>=0;i--){var f=F[i];f.y+=f.v;f.p+=.02;f.x+=Math.sin(f.p)*.6;
+if(f.y>H){if(f.t){F.splice(i,1);continue}f.y=-5;f.x=Math.random()*W}
+x.globalAlpha=.85;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}requestAnimationFrame(a)})();
+</script></body></html>
