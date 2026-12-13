@@ -34,6 +34,31 @@ button.ghost{background:transparent;color:var(--ink)}button:active{transform:sca
 .nav .a[disabled]{opacity:.25;pointer-events:none}
 .dots{display:flex;gap:9px}.dots i{width:8px;height:8px;border-radius:50%;border:1.5px solid var(--ink)}.dots i.on{background:var(--ink)}
 canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
+
+body{touch-action:pan-y;overflow:hidden}.frame{touch-action:pan-y}
+.hint{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:12px;letter-spacing:.3em;opacity:.5;pointer-events:none;transition:opacity .5s;z-index:2}
+#intro{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;cursor:pointer;transition:opacity .8s ease}
+#intro.fade{opacity:0;pointer-events:none}
+.env{--w:min(84vw,440px);position:relative;width:var(--w);height:calc(var(--w)*.66);background:#8f1d22;border-radius:5px;box-shadow:0 16px 34px rgba(28,36,48,.28);animation:envin .7s ease;transition:transform .9s ease-in,opacity .9s ease-in}
+@keyframes envin{from{opacity:0;transform:translateY(24px) scale(.96)}to{opacity:1;transform:none}}
+.env.zoom{transform:scale(2.8);opacity:0}
+.letter{position:absolute;left:6%;right:6%;top:6%;height:88%;background:var(--bg);border:2px solid var(--ink);border-radius:5px;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform 1.1s cubic-bezier(.3,.8,.3,1);box-shadow:inset 0 0 0 4px var(--bg),inset 0 0 0 6px var(--ink)}
+.letter.up{transform:translateY(-46%)}
+.letter img{width:52%;max-height:46%;object-fit:contain}
+.lt1{font-family:var(--serif);font-weight:700;font-size:calc(var(--w)*.05);letter-spacing:.04em;margin-top:2%}
+.lt2{font-family:var(--serif);font-weight:700;font-size:calc(var(--w)*.032);letter-spacing:.5em;margin-top:2%;margin-right:-.5em}
+.pk{position:absolute;inset:0;z-index:3}
+.pk.l{clip-path:polygon(0 0,50% 54%,0 100%);background:#a3222a}
+.pk.r{clip-path:polygon(100% 0,50% 54%,100% 100%);background:#98202a}
+.pk.b{clip-path:polygon(0 100%,50% 46%,100% 100%);background:#b72c33}
+.flap{position:absolute;left:0;right:0;top:0;height:56%;z-index:4;background:#c03038;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transform:perspective(800px) rotateX(0deg);transition:transform .75s ease,background .75s}
+.flap.open{transform:perspective(800px) rotateX(180deg);background:#7e1a1f}
+.seal{position:absolute;left:50%;top:55%;width:15%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 30%,#efe7d8,#c9bfae);color:#b3262c;display:flex;align-items:center;justify-content:center;font-size:calc(var(--w)*.07);z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.35);transition:opacity .3s,transform .3s;animation:pulse 1.8s ease-in-out infinite}
+.seal.gone{opacity:0;transform:translate(-50%,-50%) scale(.4);animation:none}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(179,38,44,.18),0 2px 6px rgba(0,0,0,.35)}}
+.to{position:absolute;left:0;right:0;bottom:15%;text-align:center;z-index:4;font-family:var(--serif);color:#f9f5f0;font-size:calc(var(--w)*.055);letter-spacing:.12em}
+.tap{margin-top:34px;font-size:14px;letter-spacing:.3em;opacity:.65;animation:blink 2s ease-in-out infinite;transition:opacity .3s}
+@keyframes blink{50%{opacity:.25}}
 </style></head><body>
 <div class="frame" id="f">
  <section class="page on" data-i="0">
@@ -58,14 +83,15 @@ canvas{position:fixed;inset:0;pointer-events:none;z-index:5}
  </section>
  <section class="page" data-i="3" id="p4"></section>
  <section class="page" data-i="4" id="p5"></section>
- <div class="nav"><button class="a" id="pv">‹</button><div class="dots" id="dots"></div><button class="a" id="nx">›</button></div>
+ <div class="hint" id="hint">‹　左右滑動翻頁　›</div>
 </div>
 <canvas id="cv"></canvas>
+<div id="intro"><div class="env" id="envl"><div class="letter"><img id="lt" alt=""><div class="lt1">SECRET SANTA PARTY</div><div class="lt2">2026.12.26</div></div><div class="pk l"></div><div class="pk r"></div><div class="pk b"></div><div class="flap"></div><div class="seal">❤︎</div><div class="to" id="to"></div></div><div class="tap">點一下，拆開信封</div></div>
+
 <script>
 var D=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("eyJwMSI6IFsi5ZCz5LiAIiwgIueOi+S6jCJdLCAicDIiOiBbIueOi+S6jCIsICLmnY7lm5siXSwgInAzIjogWyLlvLXkuIkiLCAi5ZCz5LiAIl0sICJwNCI6IFsi5p2O5ZubIiwgIuW8teS4iSJdfQ=="),function(x){return x.charCodeAt(0)})));
-var me=D[location.hash.slice(1)],pages=[].slice.call(document.querySelectorAll(".page")),cur=0,joined=false,N=pages.length;
-var dots=document.getElementById("dots");pages.forEach(function(){dots.appendChild(document.createElement("i"))});
-var p4=document.getElementById("p4"),p5=document.getElementById("p5");
+var me=D[location.hash.slice(1)],pages=[].slice.call(document.querySelectorAll(".page")),cur=0,joined=false,opened=false,busy=false,N=pages.length;
+var p4=document.getElementById("p4"),p5=document.getElementById("p5"),hint=document.getElementById("hint");
 if(me){
  p4.innerHTML="<div class='big'>Will you join?</div><div class='zh'>嗨，"+me[0]+"！<br>要參加今年的 Secret Santa 交換禮物嗎？</div><div class='btns'><button id='yes'>參加</button><button class='ghost' id='no'>不參加</button></div>";
  p5.innerHTML="<div class='zh'>你的送禮對象是</div><div class='name'>"+me[1]+"</div><div class='zh'>請準備禮物與一張小卡 🎁<br>記得保守秘密，不要讓對方知道你是誰！</div>";
@@ -73,14 +99,9 @@ if(me){
  p4.innerHTML="<div class='big'>Will you join?</div><div class='zh'>請使用你專屬的邀請連結開啟，<br>才能參加並抽取送禮對象。</div>";
  p5.innerHTML="<div class='zh'>請先使用你專屬的邀請連結 🎄</div>";
 }
-function show(i){cur=i;pages.forEach(function(p,k){p.classList.toggle("on",k===i)});
- [].forEach.call(dots.children,function(d,k){d.classList.toggle("on",k===i)});
- pv.disabled=i===0;nx.disabled=(i===N-1)||(i===3&&!joined);
- if(i===3&&!joined)nx.style.visibility="hidden";else nx.style.visibility="visible";
- if(i===4)snow(80)}
-var pv=document.getElementById("pv"),nx=document.getElementById("nx");
-pv.onclick=function(){if(cur>0)show(cur-1)};nx.onclick=function(){if(cur<N-1)show(cur+1)};
-if(me){document.getElementById("yes").onclick=function(){joined=true;show(4)};
+function show(i){cur=i;pages.forEach(function(p,k){p.classList.toggle("on",k===i)});hint.style.opacity=i===0?.5:0;if(i===4)snow(70)}
+function go(d){if(!opened)return;var t=cur+d;if(t<0||t>=N||(t>=4&&!joined))return;show(t)}
+if(me){
  var no=document.getElementById("no"),yes=document.getElementById("yes"),n=0;
  no.style.transition="all .45s ease";yes.style.transition="all .5s ease";yes.style.position="relative";yes.style.zIndex=2;
  function rpos(){var w=p4.clientWidth-no.offsetWidth-24,h=p4.clientHeight-no.offsetHeight-90;return[12+Math.random()*Math.max(w,0),12+Math.random()*Math.max(h,0)]}
@@ -90,16 +111,31 @@ if(me){document.getElementById("yes").onclick=function(){joined=true;show(4)};
   else if(n===2){no.style.transform="scale(0)";no.style.opacity="0";
    setTimeout(function(){var a=rpos();no.style.transition="none";place(a[0],a[1]);void no.offsetWidth;no.style.transition="all .45s ease";no.style.transform="scale(1)";no.style.opacity="1"},900)}
   else{no.style.zIndex=1;place(yes.offsetLeft,yes.offsetTop);no.style.pointerEvents="none";
-   var s=Math.min(4,(p4.clientWidth*.84)/yes.offsetWidth);yes.style.transform="scale("+s+")";no.style.opacity="0"}}
+   var s=Math.min(4,(p4.clientWidth*.84)/yes.offsetWidth);yes.style.transform="scale("+s+")";no.style.opacity="0"}};
+ yes.onclick=function(){joined=true;show(4)};
 }
-document.addEventListener("keydown",function(e){if(e.key==="ArrowRight")nx.onclick();if(e.key==="ArrowLeft")pv.onclick()});
-var sx=null;document.addEventListener("touchstart",function(e){sx=e.touches[0].clientX});
-document.addEventListener("touchend",function(e){if(sx===null)return;var d=e.changedTouches[0].clientX-sx;if(Math.abs(d)>60){d<0?nx.onclick():pv.onclick()}sx=null});
+document.addEventListener("keydown",function(e){if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
+var sx=null,sy=0;
+document.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY});
+document.addEventListener("pointercancel",function(){sx=null});
+document.addEventListener("pointerup",function(e){if(sx===null)return;var dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)go(dx<0?1:-1)});
+var intro=document.getElementById("intro"),envl=document.getElementById("envl"),flap=envl.querySelector(".flap"),seal=envl.querySelector(".seal"),letter=envl.querySelector(".letter");
+document.getElementById("lt").src=document.querySelector(".santa").src;
+document.getElementById("to").textContent=me?"To: "+me[0]:"";
+intro.onclick=function(){if(busy)return;busy=true;intro.style.cursor="default";document.querySelector(".tap").style.opacity=0;
+ seal.classList.add("gone");flap.classList.add("open");
+ setTimeout(function(){flap.style.zIndex=1},350);
+ setTimeout(function(){letter.classList.add("up")},650);
+ setTimeout(function(){envl.classList.add("zoom");intro.classList.add("fade")},2000);
+ setTimeout(function(){intro.remove();opened=true},2900)};
 var cv=document.getElementById("cv"),x=cv.getContext("2d"),F=[],W,H;
 function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}rs();addEventListener("resize",rs);
-function snow(n){for(var i=0;i<n;i++)F.push({x:Math.random()*W,y:-Math.random()*H*.6,r:Math.random()*3+1.5,v:Math.random()*1.6+1,p:Math.random()*6})}
-(function a(){x.clearRect(0,0,W,H);x.fillStyle="#b3262c";
-for(var i=F.length-1;i>=0;i--){var f=F[i];f.y+=f.v;f.p+=.03;f.x+=Math.sin(f.p)*.7;if(f.y>H){F.splice(i,1);continue}
-x.globalAlpha=.8;x.beginPath();x.arc(f.x,f.y,f.r,0,7);x.fill()}requestAnimationFrame(a)})();
+function snow(k){for(var i=0;i<k;i++)F.push({x:Math.random()*W,y:-Math.random()*H*.6-20,r:Math.random()*8+7,v:Math.random()*1.4+.8,p:Math.random()*6,a:Math.random()*6,s:(Math.random()-.5)*.04,o:Math.random()*.25+.75})}
+function crystal(f){x.save();x.translate(f.x,f.y);x.rotate(f.a);x.globalAlpha=f.o;x.strokeStyle="#fff";x.lineWidth=1.8;x.lineCap="round";x.shadowColor="rgba(105,160,215,.95)";x.shadowBlur=5;x.beginPath();
+ for(var k=0;k<6;k++){x.rotate(Math.PI/3);x.moveTo(0,0);x.lineTo(0,f.r);x.moveTo(0,f.r*.55);x.lineTo(f.r*.3,f.r*.82);x.moveTo(0,f.r*.55);x.lineTo(-f.r*.3,f.r*.82)}
+ x.stroke();x.restore()}
+(function a(){x.clearRect(0,0,W,H);
+ for(var i=F.length-1;i>=0;i--){var f=F[i];f.y+=f.v;f.p+=.03;f.x+=Math.sin(f.p)*.7;f.a+=f.s;if(f.y>H+20){F.splice(i,1);continue}crystal(f)}
+ requestAnimationFrame(a)})();
 show(0);
 </script></body></html>
