@@ -83,7 +83,7 @@ body{touch-action:pan-y;overflow:hidden}.frame{touch-action:pan-y}
  </section>
  <section class="page" data-i="3" id="p4"></section>
  <section class="page" data-i="4" id="p5"></section>
- <div class="hint" id="hint">‹　左右滑動翻頁　›</div>
+ <div class="hint" id="hint">點一下畫面到下一頁</div><button id="prev" style="position:absolute;left:22px;bottom:16px;z-index:3;padding:8px 18px;font-size:14px;background:transparent;color:var(--ink);display:none">‹ 上一頁</button>
 </div>
 <canvas id="cv"></canvas>
 <div id="intro"><div class="env" id="envl"><div class="letter"><img id="lt" alt=""><div class="lt1">SECRET SANTA PARTY</div><div class="lt2">2026.12.26</div></div><div class="pk l"></div><div class="pk r"></div><div class="pk b"></div><div class="flap"></div><div class="seal">❤︎</div><div class="to" id="to"></div></div><div class="tap">點一下，拆開信封</div></div>
@@ -105,7 +105,7 @@ if(me){
  p4.innerHTML="<div class='big'>Will you join?</div><div class='zh'>請使用你專屬的邀請連結開啟，<br>才能參加並抽取送禮對象。</div>";
  p5.innerHTML="<div class='zh'>請先使用你專屬的邀請連結 🎄</div>";
 }
-function show(i){cur=i;pages.forEach(function(p,k){p.classList.toggle("on",k===i)});hint.style.opacity=i===0?.5:0;if(i===4)snow(70)}
+function show(i){cur=i;pages.forEach(function(p,k){p.classList.toggle("on",k===i)});hint.style.opacity=i===0?.5:0;document.getElementById("prev").style.display=i>0?"block":"none";if(i===4)snow(70)}
 function go(d){if(!opened)return;var t=cur+d;if(t<0||t>=N||(t>=4&&!joined))return;show(t)}
 if(me){
  var no=document.getElementById("no"),yes=document.getElementById("yes"),n=0;
@@ -120,6 +120,8 @@ if(me){
    var s=Math.min(4,(p4.clientWidth*.84)/yes.offsetWidth);yes.style.transform="scale("+s+")";no.style.opacity="0"}};
  yes.onclick=function(){joined=true;show(4)};
 }
+document.getElementById("prev").onclick=function(e){e.stopPropagation();go(-1)};
+document.addEventListener("click",function(e){if(!opened||e.target.closest("button"))return;go(1)});
 document.addEventListener("keydown",function(e){if(e.key==="ArrowRight")go(1);if(e.key==="ArrowLeft")go(-1)});
 var sx=null,sy=0;
 document.addEventListener("pointerdown",function(e){sx=e.clientX;sy=e.clientY});
