@@ -92,7 +92,7 @@ body{touch-action:pan-y;overflow:hidden}.frame{touch-action:pan-y}
 var E=["Pcg_ityyOc3cnd31_dCTgdswaB8ChY3Sym_kIVXBvGZ_kCCqRVPwbpH8_LS8CFc","5PieqS1_pFzB-tYt6G0LL1XptIf7rBDYKR4t20nF_ODesHSI8xtm04jpfkmkV5k","w7FZdbCfydomeykl2GnpgoKnlPXooQB1Z-ELT-sICx0sCv7YasdrCTjGmq0zkxY","lcarh83VcSoLRz_kjcc2ZB7Mneb3NyJrUYtv1G4CzJM22RxC2fyNabC1l74Nnb8"];
 var me=null;
 try{
- var b64=function(t){return Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),function(c){return c.charCodeAt(0)})};
+ var b64=function(t){return Uint8Array.from(atob((t.replace(/-/g,"+").replace(/_/g,"/")+"===").slice(0,Math.ceil(t.length/4)*4)),function(c){return c.charCodeAt(0)})};
  var key=await crypto.subtle.importKey("raw",b64(location.hash.slice(1)),"AES-GCM",false,["decrypt"]);
  for(var i=0;i<E.length;i++){try{var raw=b64(E[i]);var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12));me=JSON.parse(new TextDecoder().decode(pt));break}catch(e){}}
 }catch(e){}
