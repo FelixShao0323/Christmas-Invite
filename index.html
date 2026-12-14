@@ -88,9 +88,15 @@ body{touch-action:pan-y;overflow:hidden}.frame{touch-action:pan-y}
 <canvas id="cv"></canvas>
 <div id="intro"><div class="env" id="envl"><div class="letter"><img id="lt" alt=""><div class="lt1">SECRET SANTA PARTY</div><div class="lt2">2026.12.26</div></div><div class="pk l"></div><div class="pk r"></div><div class="pk b"></div><div class="flap"></div><div class="seal">❤︎</div><div class="to" id="to"></div></div><div class="tap">點一下，拆開信封</div></div>
 
-<script>
-var D=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("eyJwMSI6IFsi5a2Q5oe/IiwgIuWutummqCJdLCAicDIiOiBbIuWutummqCIsICLnkIflqbciXSwgInAzIjogWyLnkIflqbciLCAi576O6ZyWIl0sICJwNCI6IFsi576O6ZyWIiwgIuWtkOaHvyJdfQ=="),function(x){return x.charCodeAt(0)})));
-var me=D[location.hash.slice(1)],pages=[].slice.call(document.querySelectorAll(".page")),cur=0,joined=false,opened=false,busy=false,N=pages.length;
+<script type="module">
+var E=["WWadwhT38-DELoyd3G1-CsSJhdRVRMcHtI41oJ8S-HVgzud9U1fAdK8YsY3spuk","ruKMZ7w6aOSawAxoUEiIRBqbhEi8n_TxxqfhqtOXp1SYReGz7BlTRlXFZ2x898Y","YDi2PHGmzNNKfqDswyuH_ZT0EhQmkyZJCvB9az9ay9RujHvntGWTWWHs0KhRd0w","qvKJXxpCl6TPGLxJH8yyxhfc8lNTgVagoi7DsYuoqlyHq433I4Kxx05Z-yO46U8"];
+var me=null;
+try{
+ var b64=function(t){return Uint8Array.from(atob(t.replace(/-/g,"+").replace(/_/g,"/")),function(c){return c.charCodeAt(0)})};
+ var key=await crypto.subtle.importKey("raw",b64(location.hash.slice(1)),"AES-GCM",false,["decrypt"]);
+ for(var i=0;i<E.length;i++){try{var raw=b64(E[i]);var pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:raw.slice(0,12)},key,raw.slice(12));me=JSON.parse(new TextDecoder().decode(pt));break}catch(e){}}
+}catch(e){}
+var pages=[].slice.call(document.querySelectorAll(".page")),cur=0,joined=false,opened=false,busy=false,N=pages.length;
 var p4=document.getElementById("p4"),p5=document.getElementById("p5"),hint=document.getElementById("hint");
 if(me){
  p4.innerHTML="<div class='big'>Will you join?</div><div class='zh'>嗨，"+me[0]+"！<br>要參加今年的 Secret Santa 交換禮物嗎？</div><div class='btns'><button id='yes'>參加</button><button class='ghost' id='no'>不參加</button></div>";
